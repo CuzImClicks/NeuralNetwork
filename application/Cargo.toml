@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-neural_net = { path = "../neural_net", features = ["loss", "f64"], default-features = false}
+neural_net = { path = "../neural_net", features = ["loss"], default-features = false}
 ndarray = { workspace = true }
 rand = { workspace = true }
 num-traits = { workspace = true }
