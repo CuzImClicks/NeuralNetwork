@@ -63,19 +63,19 @@ pub fn plot_heatmap<P: AsRef<Path>>(
 
     let range = (max_v - min_v).max(Float::EPSILON);
 
-    let image_size = (1000, 800);
+    let image_size = (1000, 1000);
     let root = BitMapBackend::new(&file, image_size).into_drawing_area();
     root.fill(&WHITE)?;
 
-    let (heatmap_area, _) = root.split_horizontally((80).percent_width());
+    //let (heatmap_area, _) = root.split_horizontally((80).percent_width());
 
-    let mut chart = ChartBuilder::on(&heatmap_area)
-        .margin(10)
-        .caption("Network Output Heatmap", ("sans-serif", 18).into_font())
-        .x_label_area_size(35)
-        .y_label_area_size(35)
+    let mut chart = ChartBuilder::on(&root)
+        //.margin(10)
+        //.caption("Network Output Heatmap", ("sans-serif", 18).into_font())
+        //.x_label_area_size(35)
+        //.y_label_area_size(35)
         .build_cartesian_2d(xmin..xmax, ymin..ymax)?;
-    chart.configure_mesh().draw()?;
+    //chart.draw()?;
 
     let dx = (xmax - xmin) / ((nx - 1) as Float);
     let dy = (ymax - ymin) / ((ny - 1) as Float);

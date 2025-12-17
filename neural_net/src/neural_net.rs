@@ -242,7 +242,7 @@ impl NeuralNetwork {
 
     #[allow(non_snake_case)]
     fn backpropagation(
-        &mut self,
+        &self,
         input: &Array2<Float>,
         truth: &Array2<Float>,
         delta_nabla_w: &mut [Array2<Float>],

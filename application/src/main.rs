@@ -6,7 +6,7 @@ use anyhow::Result;
 use log::LevelFilter;
 use neural_net::checkpoints::CheckpointStrategy;
 use neural_net::datasets::{Float, gen_heart_dataset};
-use neural_net::layers::{default_relu, default_sigmoid};
+use neural_net::layers::{default_leaky_relu, default_relu, default_sigmoid, default_tanh};
 use neural_net::loss::LossFunction;
 use neural_net::neural_net::NeuralNetwork;
 use neural_net::saving_and_loading::{Format, load_from_file, save_to_file};
@@ -35,13 +35,14 @@ fn main() -> Result<()> {
             )
         })
         .init();
-    let mut n = load_from_file::<NeuralNetwork>(Path::new("./heart2/heart2.json"), Format::Json)
+    let mut n = load_from_file::<NeuralNetwork>(Path::new("./heart5/heart5.json"), Format::Json)
         .unwrap_or_else(|_| {
             NeuralNetwork::new(vec![
-                default_relu(2, 16),
-                default_relu(16, 16),
-                default_relu(16, 16),
-                default_relu(16, 1),
+                default_relu(2, 8),
+                default_relu(8, 8),
+                default_relu(8, 4),
+                default_relu(4, 4),
+                default_relu(4, 1),
                 default_sigmoid(1, 1),
             ])
         });
@@ -53,15 +54,15 @@ fn main() -> Result<()> {
     let mut checkpoint_strategy = CheckpointStrategy::Percentage {
         percentage: 0.1,
         total_epochs: num_epochs,
-        folder: "./heart2/checkpoints",
+        folder: "./heart5/checkpoints",
     };
 
     n.train(
         dataset,
         num_epochs,
-        40,
-        60,
-        0.001,
+        30,
+        120,
+        0.005,
         0.0,
         &mut rng(),
         LossFunction::BinaryCrossEntropy,
@@ -72,7 +73,7 @@ fn main() -> Result<()> {
         ]),
     );
 
-    save_to_file(Path::new("./heart2/heart2.json"), &n, Format::Json)?;
+    save_to_file(Path::new("./heart5/heart5.json"), &n, Format::Json)?;
 
     //plot_rgb(
     //    &n,
@@ -87,12 +88,12 @@ fn main() -> Result<()> {
         (-21.0, 21.0),
         (-21.0, 21.0),
         (1000, 1000),
-        "./heart2/heart2.png",
+        "./heart5/heart5.png",
         WHITE,
         RED,
     )?;
 
-    fs::read_dir("./heart2/checkpoints/")?
+    fs::read_dir("./heart5/checkpoints/")?
         .filter(|it| {
             it.as_ref()
                 .is_ok_and(|v| v.path().extension().is_some_and(|ext| ext == "json"))
@@ -115,14 +116,14 @@ fn main() -> Result<()> {
     plot_line(
         loss_collector.data,
         "Loss",
-        "./heart2/loss.png",
+        "./heart5/loss.png",
         (1000, 1000),
         (0.0, num_epochs as Float),
         (0.0, 1.0),
     )?;
 
-    visualize_neural_network(&n, "./heart2/neural_net.svg", (1920, 1080))?;
-    weight_histogram(&n, "./heart2/histogram.png")?;
+    visualize_neural_network(&n, "./heart5/neural_net.svg", (1920, 1080))?;
+    weight_histogram(&n, "./heart5/histogram.png")?;
     //plot_points(
     //    data,
     //    "Validation Dataset",
